@@ -1,0 +1,103 @@
+name: SuperKart MLOps Pipeline
+
+# Runs end to end on every push to main, and on demand from the Actions tab
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write          # needed by the final job to push results back to main
+
+env:
+  HF_USER: TylerShiv77            # <- change to your Hugging Face username
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}    # add under Settings > Secrets and variables > Actions
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  register-dataset:
+    name: 1. Data registration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Upload raw data to HF dataset repo
+        run: python model_building/data_register.py
+
+  data-prep:
+    name: 2. Data preparation
+    needs: register-dataset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Clean, split and upload train/test
+        run: python model_building/prep.py
+
+  model-training:
+    name: 3. Model training and registration
+    needs: data-prep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tune, evaluate and register best model
+        run: python model_building/train.py
+      - name: Keep metrics for the sync job
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-metrics
+          path: |
+            model_building/metrics.json
+            model_building/model_card.md
+
+  deploy-hosting:
+    name: 4. Deploy to HF Space
+    needs: model-training
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Push deployment files to the Space
+        run: python hosting/hosting.py
+
+  sync-main:
+    name: 5. Push run results to main
+    needs: deploy-hosting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: model-metrics
+          path: model_building
+      - name: Commit updated metrics and model card
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add model_building/metrics.json model_building/model_card.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            # [skip ci] stops this commit from re-triggering the pipeline
+            git commit -m "ci: update model metrics from run ${{ github.run_number }} [skip ci]"
+            git push origin HEAD:main
+          fi

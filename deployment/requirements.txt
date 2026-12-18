@@ -1,0 +1,7 @@
+numpy==2.0.2
+pandas==2.2.3
+scikit-learn==1.6.1
+xgboost==2.1.4
+joblib==1.4.2
+huggingface_hub==0.29.3
+streamlit==1.43.2

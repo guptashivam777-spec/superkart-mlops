@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# regenerated on every run and stored on Hugging Face
+data/train.csv
+data/test.csv
+*.joblib

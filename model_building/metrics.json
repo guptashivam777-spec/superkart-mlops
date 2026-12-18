@@ -1,0 +1,57 @@
+{
+  "best_model": "RandomForest",
+  "results": [
+    {
+      "model": "RandomForest",
+      "cv_r2": 0.9278305177662198,
+      "train_RMSE": 214.83094842073754,
+      "train_MAE": 76.05799987403405,
+      "train_R2": 0.959302756434899,
+      "train_MAPE": 0.029350079262746003,
+      "test_RMSE": 279.2130550452591,
+      "test_MAE": 105.2762246333323,
+      "test_R2": 0.9316752287206997,
+      "test_MAPE": 0.0383349047497897,
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 4,
+        "n_estimators": 200
+      }
+    },
+    {
+      "model": "GradientBoosting",
+      "cv_r2": 0.9247972082887713,
+      "train_RMSE": 245.90604779725302,
+      "train_MAE": 104.21689637981201,
+      "train_R2": 0.9466775956811267,
+      "train_MAPE": 0.038963812553394817,
+      "test_RMSE": 284.48109682857665,
+      "test_MAE": 122.8275198336021,
+      "test_R2": 0.9290726763018269,
+      "test_MAPE": 0.04545099563755879,
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_depth": 5,
+        "n_estimators": 100
+      }
+    },
+    {
+      "model": "XGBoost",
+      "cv_r2": 0.9243632994918517,
+      "train_RMSE": 237.8808655785698,
+      "train_MAE": 98.21563580957867,
+      "train_R2": 0.9501011744339589,
+      "train_MAPE": 0.03787218818730422,
+      "test_RMSE": 288.66452148848276,
+      "test_MAE": 120.27870004657194,
+      "test_R2": 0.9269713007551913,
+      "test_MAPE": 0.04395556506491016,
+      "best_params": {
+        "learning_rate": 0.1,
+        "max_depth": 5,
+        "n_estimators": 100,
+        "subsample": 0.8
+      }
+    }
+  ]
+}
